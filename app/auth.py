@@ -17,9 +17,18 @@ if not SECRET_KEY:
 
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
+ADMIN_USERNAME = os.getenv("ADMIN_USERNAME", "admin")
+ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "securepassword")
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
+
+FAKE_USERS_DB = {
+    ADMIN_USERNAME: {
+        "username": ADMIN_USERNAME,
+        "hashed_password": pwd_context.hash(ADMIN_PASSWORD),
+    }
+}
 
 
 class User(BaseModel):
@@ -52,17 +61,6 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -
     expire = datetime.now(timezone.utc) + (expires_delta or timedelta(minutes=15))
     to_encode.update({"exp": expire})
     return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
-
-
-ADMIN_USERNAME = os.getenv("ADMIN_USERNAME", "admin")
-ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "securepassword")
-
-FAKE_USERS_DB = {
-    ADMIN_USERNAME: {
-        "username": ADMIN_USERNAME,
-        "hashed_password": get_password_hash(ADMIN_PASSWORD),
-    }
-}
 
 
 async def get_user(username: str) -> Optional[UserInDB]:
