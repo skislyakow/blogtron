@@ -1,2 +1,0 @@
-description ERROR: Resource not accessible by integration
-topics ERROR: Resource not accessible by integration
