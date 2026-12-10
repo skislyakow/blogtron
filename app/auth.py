@@ -11,9 +11,11 @@ from pydantic import BaseModel
 
 load_dotenv()
 
-SECRET_KEY = os.getenv("SECRET_KEY")
-if not SECRET_KEY:
+_secret_key = os.getenv("SECRET_KEY")
+if not _secret_key:
     raise ValueError("SECRET_KEY не установлен в .env файле. Это необходимо для JWT.")
+
+SECRET_KEY: str = _secret_key
 
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "30"))
