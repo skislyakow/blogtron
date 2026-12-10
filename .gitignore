@@ -1,20 +1,37 @@
 # Python
 __pycache__/
-*.pyc
-*.pyo
-*.pyd
+*.py[cod]
+*.egg-info/
 .Python/
+build/
+dist/
+
+# Virtual environments
 env/
 venv/
-.venv/ # Это важно, чтобы не добавлять виртуальное окружение в Git
-*egg-info/
+.venv/
+
+# Testing and type checking
 .pytest_cache/
 .mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 
 # IDEs
-.vscode/ # Можно добавить, если не хотите делиться настройками VS Code
+.vscode/
 .idea/
 
-# Environment variables
-.env # Это важно, чтобы не добавлять реальные секреты в Git
+# Environment variables (secrets)
 .env
+.env.*
+!.env.template
+
+# Local database and logs
+*.db
+*.db-journal
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
