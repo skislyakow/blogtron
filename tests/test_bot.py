@@ -7,18 +7,17 @@ def test_posts_keyboard_pagination():
     markup, page, total_pages = build_posts_keyboard(posts)
     assert (page, total_pages) == (0, 2)
     buttons = [b for row in markup.inline_keyboard for b in row]
-    assert len(buttons) == 9  # 8 постов + кнопка «Вперёд»
+    assert len(buttons) == 9
     assert buttons[0].callback_data == "post_1"
     assert buttons[-1].callback_data == "posts_page_1"
 
     markup, page, total_pages = build_posts_keyboard(posts, 1)
     assert (page, total_pages) == (1, 2)
     buttons = [b for row in markup.inline_keyboard for b in row]
-    assert len(buttons) == 5  # 4 поста + кнопка «Назад»
+    assert len(buttons) == 5
     assert buttons[0].callback_data == "post_9"
     assert buttons[-1].callback_data == "posts_page_0"
 
-    # Запрошенная страница за пределами диапазона ограничивается последней.
     _, page, _ = build_posts_keyboard(posts, 99)
     assert page == 1
 

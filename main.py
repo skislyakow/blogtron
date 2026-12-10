@@ -64,9 +64,6 @@ app = FastAPI(
 )
 
 
-# --- Глобальные обработчики ошибок ---
-
-
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(request: Request, exc: RequestValidationError):
     """Возвращает 422 с деталями невалидных входных данных."""

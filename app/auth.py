@@ -54,8 +54,6 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -
     return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
 
 
-# Тестовый пользователь задаётся через окружение; значения по умолчанию
-# сохранены для того, чтобы пример из README работал без дополнительной настройки.
 ADMIN_USERNAME = os.getenv("ADMIN_USERNAME", "admin")
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "securepassword")
 

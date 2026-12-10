@@ -1,11 +1,9 @@
-# app/models.py
 import datetime
 
 from sqlalchemy import Column, DateTime, Integer, String, Table
 
-from app.database import metadata  # Импортируем metadata из database.py
+from app.database import metadata
 
-# Определение таблицы Post
 posts = Table(
     "posts",
     metadata,

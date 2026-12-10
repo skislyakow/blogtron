@@ -5,14 +5,13 @@ from pathlib import Path
 import httpx
 import pytest_asyncio
 
-# Переменные должны быть заданы до импорта приложения.
 os.environ.setdefault("SECRET_KEY", "test-secret-key")
 TEST_DB_URL = f"sqlite:///{Path(tempfile.mkdtemp()) / 'blogtron-test.db'}"
 os.environ.setdefault("DATABASE_URL", TEST_DB_URL.replace("\\", "/"))
 
-from app.database import create_db_tables, database  # noqa: E402
-from app.models import posts  # noqa: E402
-from main import app  # noqa: E402
+from app.database import create_db_tables, database
+from app.models import posts
+from main import app
 
 
 @pytest_asyncio.fixture

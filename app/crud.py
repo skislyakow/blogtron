@@ -31,7 +31,6 @@ async def get_post(post_id: int) -> Optional[Record]:
 
 
 async def update_post(post_id: int, post: PostUpdate) -> bool:
-    # exclude_none защищает от записи NULL в обязательные поля при {"title": null}.
     update_data = post.model_dump(exclude_unset=True, exclude_none=True)
     if not update_data:
         return False
