@@ -1,7 +1,6 @@
-# app/auth.py
 import os
-from datetime import datetime, timedelta
-from typing import Optional  # Optional здесь все еще нужен для expires_delta
+from datetime import datetime, timedelta, timezone
+from typing import Optional
 
 from dotenv import load_dotenv
 from fastapi import Depends, HTTPException, status
@@ -10,27 +9,19 @@ from jose import JWTError, jwt
 from passlib.context import CryptContext
 from pydantic import BaseModel
 
-# Загружаем переменные окружения
 load_dotenv()
 
-# Конфигурация JWT
-_SECRET_KEY = os.getenv("SECRET_KEY")
-if not _SECRET_KEY:
+SECRET_KEY = os.getenv("SECRET_KEY")
+if not SECRET_KEY:
     raise ValueError("SECRET_KEY не установлен в .env файле. Это необходимо для JWT.")
-
-SECRET_KEY: str = _SECRET_KEY
 
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
 
-# Конфигурация для хеширования паролей
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
-
-# Схема OAuth2 для получения токена
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
 
 
-# --- Pydantic модели для пользователей ---
 class User(BaseModel):
     username: str
 
@@ -45,10 +36,7 @@ class Token(BaseModel):
 
 
 class TokenData(BaseModel):
-    username: str  # <-- ИЗМЕНЕНО: теперь просто str
-
-
-# --- Функции для работы с паролями и JWT ---
+    username: str
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
@@ -61,36 +49,32 @@ def get_password_hash(password: str) -> str:
 
 def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -> str:
     to_encode = data.copy()
-    if expires_delta:
-        expire = datetime.utcnow() + expires_delta
-    else:
-        expire = datetime.utcnow() + timedelta(minutes=15)
+    expire = datetime.now(timezone.utc) + (expires_delta or timedelta(minutes=15))
     to_encode.update({"exp": expire})
-    encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
-    return encoded_jwt
+    return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
 
 
-# --- Временная "база данных" пользователей (для простоты тестового) ---
+# Тестовый пользователь задаётся через окружение; значения по умолчанию
+# сохранены для того, чтобы пример из README работал без дополнительной настройки.
+ADMIN_USERNAME = os.getenv("ADMIN_USERNAME", "admin")
+ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "securepassword")
+
 FAKE_USERS_DB = {
-    "admin": {
-        "username": "admin",
-        "hashed_password": get_password_hash("securepassword"),
+    ADMIN_USERNAME: {
+        "username": ADMIN_USERNAME,
+        "hashed_password": get_password_hash(ADMIN_PASSWORD),
     }
 }
 
 
 async def get_user(username: str) -> Optional[UserInDB]:
-    if username in FAKE_USERS_DB:
-        user_dict = FAKE_USERS_DB[username]
-        return UserInDB(**user_dict)
-    return None
+    user_dict = FAKE_USERS_DB.get(username)
+    return UserInDB(**user_dict) if user_dict else None
 
 
 async def authenticate_user(username: str, password: str) -> Optional[UserInDB]:
     user = await get_user(username)
-    if not user:
-        return None
-    if not verify_password(password, user.hashed_password):
+    if not user or not verify_password(password, user.hashed_password):
         return None
     return user
 
@@ -104,20 +88,13 @@ async def get_current_user(token: str = Depends(oauth2_scheme)) -> User:
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
         username = payload.get("sub")
-
-        if username is None:
+        if not isinstance(username, str):
             raise credentials_exception
+        token_data = TokenData(username=username)
+    except JWTError as exc:
+        raise credentials_exception from exc
 
-        if not isinstance(username, str):  # Это хорошая runtime-проверка
-            raise credentials_exception
-
-        token_data = TokenData(username=username)  # Теперь username здесь - str
-        # Pylance теперь увидит, что token_data.username - это str
-    except JWTError:
-        raise credentials_exception
-    user = await get_user(
-        token_data.username
-    )  # <-- Pylance больше не будет ругаться здесь
+    user = await get_user(token_data.username)
     if user is None:
         raise credentials_exception
     return User(username=user.username)
