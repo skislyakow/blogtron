@@ -1,13 +1,13 @@
 import logging
 import os
 from datetime import datetime
+from html import escape as escape_html
 from typing import Any, Dict, List, Tuple
 
 import httpx
 from dotenv import load_dotenv
 from telegram import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Update
 from telegram.ext import Application, CallbackQueryHandler, CommandHandler, ContextTypes
-from telegram.helpers import escape
 
 load_dotenv()
 
@@ -83,8 +83,8 @@ def format_post(post: Dict[str, Any]) -> str:
     created_at = datetime.fromisoformat(post["created_at"])
     formatted_date = created_at.strftime("%d.%m.%Y %H:%M")
     return (
-        f"<b>{escape(post['title'])}</b>\n\n"
-        f"{escape(post['text'])}\n\n"
+        f"<b>{escape_html(post['title'])}</b>\n\n"
+        f"{escape_html(post['text'])}\n\n"
         f"<i>Дата создания: {formatted_date} UTC</i>"
     )
 
